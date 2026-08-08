@@ -1,0 +1,4 @@
+<properties>
+    <property id="apiUrl" type="string">https://peanut.example.com/api/workouts</property>
+    <property id="apiKey" type="string"></property>
+</properties>

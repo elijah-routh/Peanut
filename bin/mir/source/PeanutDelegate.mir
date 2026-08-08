@@ -1,0 +1,59 @@
+[ @file = "C:\Users\Elijah\Documents\GitHub\GarminApp\Peanut\source\PeanutDelegate.mc"; @line = 1; @symbol_importdef<0> = [Toybox,1,7,13]; @symbol_importdef<1> = [Lang,1,14,18]; ]
+import Toybox.Lang;
+[ @file = "C:\Users\Elijah\Documents\GitHub\GarminApp\Peanut\source\PeanutDelegate.mc"; @line = 2; @symbol_importdef<0> = [Toybox,2,7,13]; @symbol_importdef<1> = [WatchUi,2,14,21]; ]
+import Toybox.WatchUi;
+[ @file = "C:\Users\Elijah\Documents\GitHub\GarminApp\Peanut\source\PeanutDelegate.mc"; @line = 4; @symbol_classdef = [PeanutDelegate,4,6,20]; @symbol_extends<0> = [WatchUi,4,29,36]; @symbol_extends<1> = [BehaviorDelegate,4,37,53]; ]
+class PeanutDelegate extends WatchUi.BehaviorDelegate {
+    [ @file = "C:\Users\Elijah\Documents\GitHub\GarminApp\Peanut\source\PeanutDelegate.mc"; @line = 4; ]
+    <init> {
+    }
+    [ @file = "C:\Users\Elijah\Documents\GitHub\GarminApp\Peanut\source\PeanutDelegate.mc"; @line = 4; ]
+    static
+    <init> {
+    }
+    [ @file = "C:\Users\Elijah\Documents\GitHub\GarminApp\Peanut\source\PeanutDelegate.mc"; @line = 6; @position = 8; @symbol_vardef = [view,6,8,12]; ]
+    var view;
+    [ @file = "C:\Users\Elijah\Documents\GitHub\GarminApp\Peanut\source\PeanutDelegate.mc"; @line = 7; @position = 8; @symbol_vardef = [uploader,7,8,16]; ]
+    var uploader;
+    [ @file = "C:\Users\Elijah\Documents\GitHub\GarminApp\Peanut\source\PeanutDelegate.mc"; @line = 9; @symbol_functiondef = [initialize,9,13,23]; @symbol_param<0> = [peanutView,9,24,34]; @symbol_param<0>_type<0> = [PeanutView,9,38,48]; ]
+    function initialize(peanutView as PeanutView) as Void {
+C__Users_Elijah_Documents_GitHub_GarminApp_Peanut_source_PeanutDelegate_mc_9_50_13_4_start:
+[ "C:\Users\Elijah\Documents\GitHub\GarminApp\Peanut\source\PeanutDelegate.mc" 10 8 ]
+        symbol [ BehaviorDelegate %tmp.2 10 8 24 ];
+        %tmp.2 = getv ? :BehaviorDelegate;
+        symbol [ initialize %tmp.3 10 25 35 ];
+        %tmp.3 = getv function %tmp.2 :initialize;
+        invoke %tmp.2 %tmp.3();
+[ "C:\Users\Elijah\Documents\GitHub\GarminApp\Peanut\source\PeanutDelegate.mc" 11 8 ]
+        %tmp.4 = lgetv %peanutView;
+        symbol [ peanutView %tmp.4 11 15 25 ];
+        symbol [ view ? 11 8 12 ];
+        putv self :view %tmp.4;
+[ "C:\Users\Elijah\Documents\GitHub\GarminApp\Peanut\source\PeanutDelegate.mc" 12 8 ]
+        symbol [ WorkoutUploader %tmp.8 12 23 38 ];
+        %tmp.8 = getv ? :WorkoutUploader;
+        symbol [ view %tmp.10 12 39 43 ];
+        %tmp.10 = getv ? :view;
+        %tmp.5 = newc %tmp.8 (%tmp.10);
+        symbol [ uploader ? 12 8 16 ];
+        putv self :uploader %tmp.5;
+C__Users_Elijah_Documents_GitHub_GarminApp_Peanut_source_PeanutDelegate_mc_9_50_13_4_stop:
+    }
+    [ @file = "C:\Users\Elijah\Documents\GitHub\GarminApp\Peanut\source\PeanutDelegate.mc"; @line = 15; @symbol_functiondef = [onSelect,15,13,21]; @symbol_return<0> = [Boolean,15,27,34]; ]
+    function onSelect() as Boolean {
+C__Users_Elijah_Documents_GitHub_GarminApp_Peanut_source_PeanutDelegate_mc_15_35_18_4_start:
+[ "C:\Users\Elijah\Documents\GitHub\GarminApp\Peanut\source\PeanutDelegate.mc" 16 8 ]
+        symbol [ uploader %tmp.2 16 8 16 ];
+        %tmp.2 = getv ? :uploader;
+        symbol [ uploadLastActivity %tmp.3 16 17 35 ];
+        %tmp.3 = getv function %tmp.2 :uploadLastActivity;
+        invoke %tmp.2 %tmp.3();
+[ "C:\Users\Elijah\Documents\GitHub\GarminApp\Peanut\source\PeanutDelegate.mc" 17 8 ]
+        %tmp.4 = true;
+        ret %tmp.4;
+C__Users_Elijah_Documents_GitHub_GarminApp_Peanut_source_PeanutDelegate_mc_15_35_18_4_stop:
+    }
+}
+[ @file = "C:\Users\Elijah\Documents\GitHub\GarminApp\Peanut\source\PeanutDelegate.mc"; @line = 1; ]
+<init> {
+}
