@@ -1,5 +1,9 @@
 import os
 import re
+import json
+import logging
+import urllib.error
+import urllib.request
 from datetime import datetime, timezone
 
 from fastapi import Depends, FastAPI, Header, HTTPException
@@ -9,6 +13,11 @@ from db import get_conn, init_db
 
 API_KEY = os.environ.get("API_KEY", "")
 DATABASE_URL = os.environ.get("DATABASE_URL", "")
+TRAVEL_BLOG_API_URL = os.environ.get("TRAVEL_BLOG_API_URL", "")
+TRAVEL_BLOG_API_KEY = os.environ.get("TRAVEL_BLOG_API_KEY", "")
+TRAVEL_BLOG_TIMEOUT_SECONDS = float(os.environ.get("TRAVEL_BLOG_TIMEOUT_SECONDS", "10"))
+
+logger = logging.getLogger(__name__)
 
 app = FastAPI(title="Peanut Workout API")
 
@@ -69,6 +78,13 @@ def create_workout(workout: WorkoutIn) -> WorkoutOut:
     title = format_title(workout.sport, start_dt)
     slug = make_slug(workout.sport, start_dt)
     body = format_markdown(workout, start_dt)
+    travel_blog_payload = {
+        "title": title,
+        "slug": slug,
+        "summary": format_summary(workout, start_dt),
+        "content": format_plain_text(workout, start_dt),
+        "isPublished": True,
+    }
 
     with get_conn() as conn:
         with conn.cursor() as cur:
@@ -105,6 +121,8 @@ def create_workout(workout: WorkoutIn) -> WorkoutOut:
             )
             blog_post_id = cur.fetchone()[0]
             conn.commit()
+
+    publish_to_travel_blog(travel_blog_payload)
 
     return WorkoutOut(
         id=workout_id,
@@ -209,3 +227,75 @@ def format_markdown(workout: WorkoutIn, start_dt: datetime) -> str:
 
     lines.extend(["", "_Uploaded from Peanut._"])
     return "\n".join(lines)
+
+
+def format_plain_text(workout: WorkoutIn, start_dt: datetime) -> str:
+    lines = [
+        format_title(workout.sport, start_dt),
+        "",
+        f"Sport: {workout.sport}",
+        f"Start: {start_dt.isoformat()}",
+    ]
+
+    if workout.distanceMeters is not None:
+        km = workout.distanceMeters / 1000.0
+        lines.append(f"Distance: {km:.2f} km")
+
+    if workout.durationSeconds is not None:
+        lines.append(f"Duration: {format_duration(workout.durationSeconds)}")
+
+    lines.extend(["", "Uploaded from Peanut."])
+    return "\n".join(lines)
+
+
+def format_summary(workout: WorkoutIn, start_dt: datetime) -> str:
+    parts = [f"{workout.sport.replace('_', ' ')} workout"]
+
+    if workout.distanceMeters is not None:
+        km = workout.distanceMeters / 1000.0
+        parts.append(f"{km:.2f} km")
+
+    if workout.durationSeconds is not None:
+        parts.append(format_duration(workout.durationSeconds))
+
+    return f"{' - '.join(parts)} on {start_dt.strftime('%b %d, %Y')}."
+
+
+def format_duration(duration_seconds: int) -> str:
+    minutes, seconds = divmod(duration_seconds, 60)
+    hours, minutes = divmod(minutes, 60)
+    if hours:
+        return f"{hours}:{minutes:02d}:{seconds:02d}"
+    return f"{minutes}:{seconds:02d}"
+
+
+def publish_to_travel_blog(payload: dict[str, object]) -> None:
+    if not TRAVEL_BLOG_API_URL:
+        return
+
+    if not TRAVEL_BLOG_API_KEY:
+        logger.warning("TRAVEL_BLOG_API_URL is configured but TRAVEL_BLOG_API_KEY is missing")
+        return
+
+    request = urllib.request.Request(
+        TRAVEL_BLOG_API_URL,
+        data=json.dumps(payload).encode("utf-8"),
+        headers={
+            "Authorization": f"Bearer {TRAVEL_BLOG_API_KEY}",
+            "Content-Type": "application/json",
+        },
+        method="POST",
+    )
+
+    try:
+        with urllib.request.urlopen(
+            request,
+            timeout=TRAVEL_BLOG_TIMEOUT_SECONDS,
+        ) as response:
+            if response.status < 200 or response.status >= 300:
+                logger.warning(
+                    "TravelBlog publish failed with HTTP %s",
+                    response.status,
+                )
+    except (urllib.error.URLError, TimeoutError) as exc:
+        logger.warning("TravelBlog publish failed: %s", exc)
