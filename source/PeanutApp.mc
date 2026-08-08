@@ -20,6 +20,9 @@ class PeanutApp extends Application.AppBase {
     function getInitialView() as [Views] or [Views, InputDelegates] {
         var view = new PeanutView();
         var delegate = new PeanutDelegate(view);
+        var uploader = new WorkoutUploader(view);
+
+        uploader.uploadLastActivity();
 
         return [ view, delegate ];
     }

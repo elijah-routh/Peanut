@@ -6,6 +6,8 @@ type: Opaque
 stringData:
   DATABASE_URL: postgres://peanut:change-me@postgres:5432/peanut
   API_KEY: change-me-to-a-long-random-token
+  TRAVEL_BLOG_API_URL: https://blog.example.com/api/posts
+  TRAVEL_BLOG_API_KEY: change-me-to-a-long-random-token
 ---
 apiVersion: apps/v1
 kind: Deployment
@@ -38,6 +40,16 @@ spec:
                 secretKeyRef:
                   name: peanut-api-secret
                   key: API_KEY
+            - name: TRAVEL_BLOG_API_URL
+              valueFrom:
+                secretKeyRef:
+                  name: peanut-api-secret
+                  key: TRAVEL_BLOG_API_URL
+            - name: TRAVEL_BLOG_API_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: peanut-api-secret
+                  key: TRAVEL_BLOG_API_KEY
           readinessProbe:
             httpGet:
               path: /health
